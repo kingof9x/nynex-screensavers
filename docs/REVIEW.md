@@ -8,15 +8,16 @@ to check the claims yourself.
 ## What to read, in what order
 
 1. [ARCHITECTURE.md](ARCHITECTURE.md): the map (20 minutes).
-2. `src/main.rs`: the entry points (5 minutes).
-3. `src/player.rs`: the slideshow, threads and memory lifetime (15 minutes).
-4. `src/scene.rs`: the renderer. Long, but the top of the file has a table of where each step
+2. `landscape/src/main.rs`: the entry points (5 minutes).
+3. `landscape/src/player.rs`: the slideshow, threads and memory lifetime (15 minutes).
+4. `landscape/src/scene.rs`: the renderer. Long, but the top of the file has a table of where each step
    lives. `Scene::new` and `Scene::render_damage` are the two functions everything else hangs off.
 5. Platform code as needed: `saver.rs`, `layer.rs`, `wallpaper.rs`, `install.rs`, `omarchy.rs`.
 
 ## Build and check it yourself
 
 ```
+cd landscape
 cargo build                       # debug build, about a minute
 cargo test                        # 9 tests, a few minutes in debug (the stress tests do real work)
 cargo clippy --all-targets        # should print no warnings
@@ -130,7 +131,7 @@ These are real, deliberate or out of scope for now. None of them corrupts data.
 
 | Claim | How to check |
 |---|---|
-| "No network access" | `grep -rn "TcpStream\|reqwest\|hyper\|ureq\|UdpSocket" src/ Cargo.toml` finds nothing; the dependency list has no HTTP client |
+| "No network access" | `grep -rn "TcpStream\|reqwest\|hyper\|ureq\|UdpSocket" landscape/src/ landscape/Cargo.toml` finds nothing; the dependency list has no HTTP client |
 | Memory and CPU figures | [BENCHMARKS.md](BENCHMARKS.md) lists the method; `nynex --wallpaper` under `top`, or `cat /proc/$(pgrep -n nynex)/smaps_rollup` |
 | The caching shortcuts don't change the picture | `still_frames_match_full_render`, `partial_frames_match_full_render` |
 | Broken files are survivable | `broken_images_are_skipped`, `nothing_loads`, `stress_fuzz` |

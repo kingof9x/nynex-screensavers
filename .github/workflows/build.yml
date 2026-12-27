@@ -60,8 +60,12 @@ jobs:
           if [ -n "$v" ]; then echo "### Releasing v$v" >> "$GITHUB_STEP_SUMMARY"; else echo "### Test build only, no release" >> "$GITHUB_STEP_SUMMARY"; fi
 
   build:
+    # The landscape screensaver (landscape/) for Windows.
     needs: version
     runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: landscape
     steps:
       - uses: actions/checkout@v4
 
@@ -78,6 +82,7 @@ jobs:
           echo "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@v2
         with:
+          workspaces: landscape
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Build
@@ -110,15 +115,18 @@ jobs:
         with:
           name: nynex-screensaver-windows-x64
           path: |
-            dist/nynex.exe
-            dist/README.md
+            landscape/dist/nynex.exe
+            landscape/dist/README.md
           retention-days: 7
 
 
   linux:
-    # Linux / Omarchy build. Runs at the same time as the Windows build.
+    # The landscape screensaver for Linux / Omarchy. Runs at the same time as the Windows build.
     needs: version
     runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: landscape
     steps:
       - uses: actions/checkout@v4
 
@@ -135,6 +143,7 @@ jobs:
           echo "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@v2
         with:
+          workspaces: landscape
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Build
@@ -158,16 +167,112 @@ jobs:
       - name: Package
         run: |
           cp target/release/nynex nynex-linux-x86_64
-          tar czf nynex-screensaver-linux-x86_64.tar.gz -C target/release nynex -C "$GITHUB_WORKSPACE" README.md
+          tar czf nynex-screensaver-linux-x86_64.tar.gz -C target/release nynex -C "$GITHUB_WORKSPACE/landscape" README.md
 
       - uses: actions/upload-artifact@v4
         with:
           name: nynex-screensaver-linux-x86_64
           path: |
-            nynex-linux-x86_64
-            nynex-screensaver-linux-x86_64.tar.gz
+            landscape/nynex-linux-x86_64
+            landscape/nynex-screensaver-linux-x86_64.tar.gz
           retention-days: 7
 
+
+  camo-windows:
+    # The camo screensaver (camo/) for Windows.
+    needs: version
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: camo
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Faster settings for test builds (no version = not a release)
+        if: needs.version.outputs.version == ''
+        shell: bash
+        run: |
+          # Real releases keep the full release profile (LTO, few codegen units).
+          # Test builds (PRs, pushes to main) skip LTO and use more codegen units:
+          # same optimisation level, much shorter compile.
+          echo "CARGO_PROFILE_RELEASE_LTO=false" >> "$GITHUB_ENV"
+          echo "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: camo
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Test
+        run: cargo test --release --workspace --locked
+
+      - name: Smoke test (paint one still image with no window)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath target\release\rusty-camo.exe -ArgumentList "--still","still.png","--size","640x360" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0 -or -not (Test-Path still.png)) { throw "still image failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rusty-camo-windows
+          path: camo/target/release/rusty-camo.exe
+          retention-days: 7
+
+  camo-linux:
+    # The camo screensaver for Linux / Omarchy.
+    needs: version
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: camo
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the system libraries the build needs
+        run: |
+          sudo apt-get update
+          # libpulse: sound input; wayland/xkbcommon: windows; mesa-vulkan-drivers: lets the
+          # graphics-card test run on the runner's CPU.
+          sudo apt-get install -y libpulse-dev libwayland-dev libxkbcommon-dev mesa-vulkan-drivers
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Faster settings for test builds (no version = not a release)
+        if: needs.version.outputs.version == ''
+        shell: bash
+        run: |
+          # Real releases keep the full release profile (LTO, few codegen units).
+          # Test builds (PRs, pushes to main) skip LTO and use more codegen units:
+          # same optimisation level, much shorter compile.
+          echo "CARGO_PROFILE_RELEASE_LTO=false" >> "$GITHUB_ENV"
+          echo "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: camo
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Test
+        run: cargo test --release --workspace --locked
+
+      - name: Package
+        run: |
+          mkdir -p dist/rusty-camo-linux
+          cp target/release/rusty-camo packaging/omarchy/*.sh README.md dist/rusty-camo-linux/
+          # A tarball keeps the "executable" permission that a zip would lose.
+          tar -C dist -czf dist/Rusty-Camo-linux.tar.gz rusty-camo-linux
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rusty-camo-linux
+          path: camo/dist/Rusty-Camo-linux.tar.gz
+          retention-days: 7
 
   media-windows:
     # The media screensaver (media/) for Windows.
@@ -268,8 +373,8 @@ jobs:
           retention-days: 7
 
   release:
-    # Publishes both builds once they're done (only when a version was given).
-    needs: [version, build, linux, media-windows, media-linux]
+    # Publishes every build once they're done (only when a version was given).
+    needs: [version, build, linux, camo-windows, camo-linux, media-windows, media-linux]
     if: needs.version.outputs.version != ''
     runs-on: ubuntu-latest
     steps:
@@ -283,11 +388,11 @@ jobs:
           TAG: ${{ needs.version.outputs.tag }}
         run: |
           (cd out/nynex-screensaver-windows-x64 && zip -q "$GITHUB_WORKSPACE/nynex-screensaver-windows-x64.zip" nynex.exe README.md)
-          files="nynex-screensaver-windows-x64.zip out/nynex-screensaver-windows-x64/nynex.exe out/nynex-screensaver-linux-x86_64/nynex-linux-x86_64 out/nynex-screensaver-linux-x86_64/nynex-screensaver-linux-x86_64.tar.gz out/rusty-media-windows/rusty-media.exe out/rusty-media-linux/Rusty-Media-linux.tar.gz"
+          files="nynex-screensaver-windows-x64.zip out/nynex-screensaver-windows-x64/nynex.exe out/nynex-screensaver-linux-x86_64/nynex-linux-x86_64 out/nynex-screensaver-linux-x86_64/nynex-screensaver-linux-x86_64.tar.gz out/rusty-camo-windows/rusty-camo.exe out/rusty-camo-linux/Rusty-Camo-linux.tar.gz out/rusty-media-windows/rusty-media.exe out/rusty-media-linux/Rusty-Media-linux.tar.gz"
           if gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
             gh release upload "$TAG" $files -R "$REPO" --clobber
           else
-            gh release create "$TAG" $files -R "$REPO" --target "$GITHUB_SHA" --title "nynex screensaver ${TAG#v}" --generate-notes
+            gh release create "$TAG" $files -R "$REPO" --target "$GITHUB_SHA" --title "nynex screensavers ${TAG#v}" --generate-notes
           fi
 
   build-passed:
@@ -295,7 +400,7 @@ jobs:
     # waits for this before the PR can be merged.
     name: Build passed
     if: always()
-    needs: [version, build, linux, media-windows, media-linux]
+    needs: [version, build, linux, camo-windows, camo-linux, media-windows, media-linux]
     runs-on: ubuntu-latest
     steps:
       - name: Check that every build job passed

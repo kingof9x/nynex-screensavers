@@ -1,3 +1,5 @@
 target/
 *.scr
 dist/
+*.png.tmp
+/camo/out

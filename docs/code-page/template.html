@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <!-- Generated from docs/code-page/template.html by docs/code-page/build.py, which pastes in the
-     quoted code straight from src/. Edit the template, then run:
+     quoted code straight from landscape/src/. Edit the template, then run:
      python3 docs/code-page/build.py . docs/code-page/template.html docs/code.html -->
 <style>
 /* Same palette and type as index.html. A reading column with a table of contents on the left
@@ -102,7 +102,7 @@ footer { padding-block: 2.5rem 3rem; border-top: 2px dashed var(--rule); font-si
     <a class="logo" href="index.html">nynex<span>_</span></a>
     <nav aria-label="Site">
       <a href="index.html">Back to the nynex page</a>
-      <a href="https://github.com/kingof9x/nynex-screensaver/tree/main/src">Source on GitHub</a>
+      <a href="https://github.com/kingof9x/nynex-screensavers/tree/main/landscape/src">Source on GitHub</a>
     </nav>
   </header>
 
@@ -144,7 +144,7 @@ footer { padding-block: 2.5rem 3rem; border-top: 2px dashed var(--rule); font-si
       <section id="map" aria-labelledby="map-h">
         <p class="eyebrow">1</p>
         <h2 id="map-h">The map</h2>
-        <p>nynex is a single Rust program of about 5,400 lines in eleven files under <code>src/</code>. It has no GPU code, no shaders and no game engine: every frame is computed by the CPU into a plain array of 32-bit numbers, one per screen pixel, and handed to the operating system to show.</p>
+        <p>nynex is a single Rust program of about 5,400 lines in eleven files under <code>landscape/src/</code>. It has no GPU code, no shaders and no game engine: every frame is computed by the CPU into a plain array of 32-bit numbers, one per screen pixel, and handed to the operating system to show.</p>
         <div class="table-wrap"><table>
           <thead><tr><th>File</th><th>Lines</th><th>What it does</th></tr></thead>
           <tbody>
@@ -397,7 +397,7 @@ footer { padding-block: 2.5rem 3rem; border-top: 2px dashed var(--rule); font-si
         </table></div>
         <p>On Linux, freed memory doesn't automatically go back to the system: glibc keeps it for reuse. After a landscape change and after each transition, the player calls <code>trim_heap</code>, which asks glibc to release whatever it is holding but not using:</p>
         {{trim}}
-        <p>With that, the two-arena limit from startup, and the transition buffers that only exist during transitions, the memory the Linux wallpaper holds most of the time went from about 130 MB to about 75 MB. The measurements and the method are in <a href="https://github.com/kingof9x/nynex-screensaver/blob/main/docs/BENCHMARKS.md">BENCHMARKS.md</a>.</p>
+        <p>With that, the two-arena limit from startup, and the transition buffers that only exist during transitions, the memory the Linux wallpaper holds most of the time went from about 130 MB to about 75 MB. The measurements and the method are in <a href="https://github.com/kingof9x/nynex-screensavers/blob/main/docs/BENCHMARKS.md">BENCHMARKS.md</a>.</p>
       </section>
 
       <section id="safety" aria-labelledby="safety-h">
@@ -436,7 +436,7 @@ cargo test --release -- --ignored --nocapture   <span class="c"># the long stres
             <tr><td><code>stress_fuzz</code> (long)</td><td>300 random scenes, screen sizes and settings.</td></tr>
           </tbody>
         </table></div>
-        <div class="note"><b>Where to start reading.</b> Open <code>src/scene.rs</code>: its first 30 lines are a table of where each step lives. Then <code>Scene::render_damage</code>, which calls everything else in order. For a reviewer's checklist (what the program touches, hostile inputs, known limitations), see <a href="https://github.com/kingof9x/nynex-screensaver/blob/main/docs/REVIEW.md">REVIEW.md</a>.</div>
+        <div class="note"><b>Where to start reading.</b> Open <code>landscape/src/scene.rs</code>: its first 30 lines are a table of where each step lives. Then <code>Scene::render_damage</code>, which calls everything else in order. For a reviewer's checklist (what the program touches, hostile inputs, known limitations), see <a href="https://github.com/kingof9x/nynex-screensavers/blob/main/docs/REVIEW.md">REVIEW.md</a>.</div>
       </section>
     </main>
   </div>
@@ -445,7 +445,7 @@ cargo test --release -- --ignored --nocapture   <span class="c"># the long stres
 <div class="wrap">
   <footer>
     <span>nynex screensaver · by kingof9x</span>
-    <span><a href="index.html">The nynex page</a> · <a href="https://github.com/kingof9x/nynex-screensaver">Source on GitHub</a></span>
+    <span><a href="index.html">The nynex page</a> · <a href="https://github.com/kingof9x/nynex-screensavers">Source on GitHub</a></span>
   </footer>
 </div>
 </body>
