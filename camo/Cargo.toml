@@ -1,0 +1,94 @@
+# ---------------------------------------------------------------------------
+# The top-level Cargo.toml.
+#
+# Cargo is Rust's build tool and package manager. This file tells it two things:
+#
+# 1. `[workspace]` - this repository holds more than one Rust "crate" (a crate is
+#    one library or one program). Our crates are:
+#      * crates/camo-core  - the scene engine (pure Rust maths and pixels, no windows)
+#      * crates/camo-gpu   - draws the engine's output on the graphics card (wgpu)
+#      * the root package  - the `rusty-camo` program itself (settings window,
+#                            screensaver, motion wallpaper, still-image export)
+#
+# 2. `[package]` - the root folder is itself a crate: the program you run.
+# ---------------------------------------------------------------------------
+[workspace]
+members = ["crates/camo-core", "crates/camo-gpu"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+
+[package]
+name = "rusty-camo"
+description = "Bonsai camo screensaver, motion wallpaper and still-image maker for Windows and Omarchy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+default-run = "rusty-camo"
+
+[dependencies]
+camo-core = { path = "crates/camo-core" }
+camo-gpu = { path = "crates/camo-gpu" }
+# eframe = the egui GUI toolkit plus the code that opens a window for it.
+# We use it for the settings window. It brings wgpu and winit along, and we
+# re-use those same versions for the screensaver (see camo-gpu).
+eframe = "0.37"
+# winit opens windows; the same version eframe uses.
+winit = "0.30"
+# Error handling that keeps code short: any error can be passed up with `?`.
+anyhow = "1"
+# Runs one `async` function to completion (wgpu's setup functions are async).
+pollster = "0.4"
+# Finds standard folders (Pictures, config).
+dirs = "7"
+
+# Things only needed when building for Windows.
+[target.'cfg(windows)'.dependencies]
+# Sound input (WASAPI, including "loopback" recording of what is playing).
+cpal = "0.18"
+# Direct access to the Windows API, for the desktop-wallpaper trick.
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# Things only needed when building for Linux.
+[target.'cfg(target_os = "linux")'.dependencies]
+# Sound input through PipeWire / PulseAudio.
+libpulse-binding = "2"
+libpulse-simple-binding = "2"
+# Wayland: background-layer surfaces for the Omarchy motion wallpaper.
+smithay-client-toolkit = { version = "0.21", default-features = false }
+wayland-client = "0.31"
+raw-window-handle = "0.6"
+libc = "0.2"
+# Reads `hyprctl monitors -j`.
+serde_json = "1"
+
+# Used by build.rs only: puts a manifest in the Windows program.
+[build-dependencies]
+embed-manifest = "1.4"
+
+[profile.dev]
+# Agent sessions and local dev: less debug info = faster compile and link.
+debug = "line-tables-only"
+
+# Small speed-ups that keep debug builds usable: the pixel loops in camo-core are
+# slow without optimisation, so dependencies and camo-core are optimised even in
+# debug builds.
+[profile.dev.package."*"]
+opt-level = 2
+[profile.dev.package.camo-core]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+strip = true

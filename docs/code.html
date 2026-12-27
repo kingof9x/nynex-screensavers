@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <!-- Generated from docs/code-page/template.html by docs/code-page/build.py, which pastes in the
-     quoted code straight from src/. Edit the template, then run:
+     quoted code straight from landscape/src/. Edit the template, then run:
      python3 docs/code-page/build.py . docs/code-page/template.html docs/code.html -->
 <style>
 /* Same palette and type as index.html. A reading column with a table of contents on the left
@@ -102,7 +102,7 @@ footer { padding-block: 2.5rem 3rem; border-top: 2px dashed var(--rule); font-si
     <a class="logo" href="index.html">nynex<span>_</span></a>
     <nav aria-label="Site">
       <a href="index.html">Back to the nynex page</a>
-      <a href="https://github.com/kingof9x/nynex-screensaver/tree/main/src">Source on GitHub</a>
+      <a href="https://github.com/kingof9x/nynex-screensavers/tree/main/landscape/src">Source on GitHub</a>
     </nav>
   </header>
 
@@ -144,7 +144,7 @@ footer { padding-block: 2.5rem 3rem; border-top: 2px dashed var(--rule); font-si
       <section id="map" aria-labelledby="map-h">
         <p class="eyebrow">1</p>
         <h2 id="map-h">The map</h2>
-        <p>nynex is a single Rust program of about 5,400 lines in eleven files under <code>src/</code>. It has no GPU code, no shaders and no game engine: every frame is computed by the CPU into a plain array of 32-bit numbers, one per screen pixel, and handed to the operating system to show.</p>
+        <p>nynex is a single Rust program of about 5,400 lines in eleven files under <code>landscape/src/</code>. It has no GPU code, no shaders and no game engine: every frame is computed by the CPU into a plain array of 32-bit numbers, one per screen pixel, and handed to the operating system to show.</p>
         <div class="table-wrap"><table>
           <thead><tr><th>File</th><th>Lines</th><th>What it does</th></tr></thead>
           <tbody>
@@ -173,7 +173,7 @@ footer { padding-block: 2.5rem 3rem; border-top: 2px dashed var(--rule); font-si
         <p class="eyebrow">2</p>
         <h2 id="start-h">Starting up</h2>
         <p>Windows starts a screensaver with odd arguments: <code>/s</code> to show it, <code>/p 1234</code> to draw inside the little preview box of window handle 1234, <code>/c</code> for settings, and sometimes with a colon (<code>/p:1234</code>) or a dash instead of a slash. <code>main</code> strips the slash or dash, splits off anything after a colon, and then picks the job:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/main.rs#L78-L109">main.rs · main(): picking the job</a><span>lines 78–109</span></figcaption><pre><code>match flag.as_str() {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/main.rs#L78-L109">main.rs · main(): picking the job</a><span>lines 78–109</span></figcaption><pre><code>match flag.as_str() {
     &quot;s&quot; =&gt; saver::run(saver::Mode::Full),
     &quot;p&quot; | &quot;l&quot; =&gt; {
         let hwnd = inline.or_else(|| args.get(1).cloned()).and_then(|v| v.trim().parse::&lt;isize&gt;().ok());
@@ -206,7 +206,7 @@ footer { padding-block: 2.5rem 3rem; border-top: 2px dashed var(--rule); font-si
     }
 }</code></pre></figure>
         <p>Before that, two settings are made that affect the whole run. First, glibc (the C library on most Linux systems) normally gives every thread its own memory pool, called an arena, and is slow to hand freed memory back to the system. A program that decodes a 30 MB photo on a fresh thread every minute ends up with several half-empty arenas. Limiting it to two keeps that in check. Second, the thread pool that draws frames in parallel (the <code>rayon</code> library) is capped at four threads:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/main.rs#L60-L70">main.rs · main(): allocator and thread pool</a><span>lines 60–70</span></figcaption><pre><code><span class="c">// glibc gives every thread its own heap (&quot;arena&quot;) and rarely hands freed memory back,</span>
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/main.rs#L60-L70">main.rs · main(): allocator and thread pool</a><span>lines 60–70</span></figcaption><pre><code><span class="c">// glibc gives every thread its own heap (&quot;arena&quot;) and rarely hands freed memory back,</span>
 <span class="c">// so a renderer that swaps 30 MB images every minute slowly bloats. Two arenas is plenty</span>
 <span class="c">// for us; this has to happen before any thread starts.</span>
 #[cfg(all(target_os = &quot;linux&quot;, target_env = &quot;gnu&quot;))]
@@ -225,7 +225,7 @@ let _ = rayon::ThreadPoolBuilder::new().num_threads(threads).build_global();</co
         <p class="eyebrow">3</p>
         <h2 id="load-h">Loading a photo</h2>
         <p><code>load_source</code> turns a file into pixels. GIFs keep their frames (within a 192 MB budget, so a long GIF can't exhaust memory). Stills are decoded, and anything bigger than 2,560 px is shrunk right away, since the grid is never wider than that.</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L302-L320">scene.rs · load_source</a><span>lines 302–320</span></figcaption><pre><code>pub fn load_source(path: &amp;Path) -&gt; Result&lt;Arc&lt;Source&gt;, String&gt; {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L302-L320">scene.rs · load_source</a><span>lines 302–320</span></figcaption><pre><code>pub fn load_source(path: &amp;Path) -&gt; Result&lt;Arc&lt;Source&gt;, String&gt; {
     let is_gif = path.extension().map(|e| e.eq_ignore_ascii_case(&quot;gif&quot;)).unwrap_or(false);
     let frames = if is_gif { load_gif_frames(path) } else { Vec::new() };
     if let Some((first, _)) = frames.first() {
@@ -256,10 +256,10 @@ let _ = rayon::ThreadPoolBuilder::new().num_threads(threads).build_global();</co
         <p class="eyebrow">4</p>
         <h2 id="grid-h">The grid</h2>
         <p>The core idea of the renderer is to work on a small picture and enlarge it at the very end. <code>Scene::new</code> starts by deciding how small. The pixelation slider (0 to 1) becomes a "big pixel" size of 1 to 16 screen pixels at 1080p, scaled with the screen height so a 4K screen shows the same picture, not a finer one:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L742-L744">scene.rs · pixel_size</a><span>lines 742–744</span></figcaption><pre><code>pub fn pixel_size(pixelation: f32) -&gt; f32 {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L742-L744">scene.rs · pixel_size</a><span>lines 742–744</span></figcaption><pre><code>pub fn pixel_size(pixelation: f32) -&gt; f32 {
     1.0 + 15.0 * pixelation.clamp(0.0, 1.0).powf(1.5)
 }</code></pre></figure>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L756-L773">scene.rs · Scene::new: grid size and analysis</a><span>lines 756–773</span></figcaption><pre><code>let sw = sw.max(8);
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L756-L773">scene.rs · Scene::new: grid size and analysis</a><span>lines 756–773</span></figcaption><pre><code>let sw = sw.max(8);
 let sh = sh.max(8);
 let aspect = sw as f32 / sh as f32;
 <span class="c">// big-pixel size on screen; scaled with the screen height so a 4K screen and a 1080p</span>
@@ -291,7 +291,7 @@ let water_a = if look.water { find_water_line(&amp;small_v, aw, ah) } else { Non
           <li><b>Flood fill from the top.</b> Every smooth pixel on the top row starts as sky. The fill spreads to each neighbour that is also smooth <i>and</i> within a small colour distance of the pixel it came from, so it follows gradual sky gradients but stops at a horizon.</li>
           <li><b>Fill the holes.</b> A second fill runs from the bottom edge through everything that isn't sky. Whatever that second fill can't reach is enclosed by sky (a cloud, the sun, a bird), so it counts as sky too.</li>
         </ol>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L536-L596">scene.rs · find_sky</a><span>lines 536–596</span></figcaption><pre><code>fn find_sky(px: &amp;[Rgb], w: usize, h: usize) -&gt; Vec&lt;bool&gt; {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L536-L596">scene.rs · find_sky</a><span>lines 536–596</span></figcaption><pre><code>fn find_sky(px: &amp;[Rgb], w: usize, h: usize) -&gt; Vec&lt;bool&gt; {
     let mut s = vec![[0.0f32; 3]; w * h];
     for ch in 0..3 {
         let c: Vec&lt;f32&gt; = px.iter().map(|p| p[ch]).collect();
@@ -365,7 +365,7 @@ let water_a = if look.water { find_water_line(&amp;small_v, aw, ah) } else { Non
           <li>It also correlates the same rows <i>without</i> flipping. Fog, a plain wall or a uniform field look similar everywhere, so they score well both ways. Only a real reflection scores much better flipped.</li>
           <li>The score is <i>mirrored − max(plain, 0)</i>. The best row wins if it scores over 0.5; otherwise there is no lake.</li>
         </ul>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L605-L644">scene.rs · find_water_line</a><span>lines 605–644</span></figcaption><pre><code>fn find_water_line(px: &amp;[Rgb], w: usize, h: usize) -&gt; Option&lt;usize&gt; {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L605-L644">scene.rs · find_water_line</a><span>lines 605–644</span></figcaption><pre><code>fn find_water_line(px: &amp;[Rgb], w: usize, h: usize) -&gt; Option&lt;usize&gt; {
     let l0: Vec&lt;f32&gt; = px.iter().map(|&amp;c| lum(c)).collect();
     let l = box_blur(&amp;l0, w, h, 1);
     let row_dev = |y: usize| -&gt; Vec&lt;f32&gt; {
@@ -415,7 +415,7 @@ let water_a = if look.water { find_water_line(&amp;small_v, aw, ah) } else { Non
         <p>Before choosing colours, every pixel goes through <code>grade</code>: a 25% saturation lift, an S-shaped contrast curve, and a split tone that pushes shadows toward plum, mid-tones toward clay and highlights toward cream. That is where the warm look comes from. The palette entries are then pulled onto three hand-picked colour ramps (clay, slate blue, sage) by <code>fm_color</code>, which chooses a ramp from the hue of the original, ungraded colours, so green grass lands on the sage ramp instead of being warmed to brown.</p>
         <h3>Choosing the colours: k-means</h3>
         <p><code>kmeans_palette</code> samples about 8,000 pixels, starts with <i>k</i> colours spread evenly from darkest to lightest, and then 12 times over assigns each sample to its nearest colour and moves each colour to the average of its samples. Starting from a brightness ramp (instead of random picks) makes the result the same every time and avoids two colours starting on top of each other.</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L486-L524">scene.rs · kmeans_palette</a><span>lines 486–524</span></figcaption><pre><code>fn kmeans_palette(px: &amp;[Rgb], k: usize) -&gt; Vec&lt;Rgb&gt; {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L486-L524">scene.rs · kmeans_palette</a><span>lines 486–524</span></figcaption><pre><code>fn kmeans_palette(px: &amp;[Rgb], k: usize) -&gt; Vec&lt;Rgb&gt; {
     let step = (px.len() / 8000).max(1);
     let data: Vec&lt;Rgb&gt; = px.iter().step_by(step).copied().collect();
     let mut order: Vec&lt;usize&gt; = (0..data.len()).collect();
@@ -456,7 +456,7 @@ let water_a = if look.water { find_water_line(&amp;small_v, aw, ah) } else { Non
 }</code></pre></figure>
         <h3>The lookup table</h3>
         <p>Every frame, each of the 41,000 cells needs "the nearest palette colour". Searching 16 colours for each one would be 650,000 distance calculations per frame. Instead, <code>Scene::new</code> rounds each colour channel to 5 bits (32 levels), which gives 32 × 32 × 32 = 32,768 possible colours, and works out the answer for each one in advance. Each answer is one byte (a palette index), so the table is 32 KB and fits in the CPU's fast cache.</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L852-L869">scene.rs · Scene::new: palette lookup table and dither strength</a><span>lines 852–869</span></figcaption><pre><code>let mut lut = vec![0u8; 32 * 32 * 32];
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L852-L869">scene.rs · Scene::new: palette lookup table and dither strength</a><span>lines 852–869</span></figcaption><pre><code>let mut lut = vec![0u8; 32 * 32 * 32];
 for (i, e) in lut.iter_mut().enumerate() {
     let c = [((i &gt;&gt; 10) &amp; 31) as f32 * 8.0 + 4.0, ((i &gt;&gt; 5) &amp; 31) as f32 * 8.0 + 4.0, (i &amp; 31) as f32 * 8.0 + 4.0];
     let mut best = (f32::MAX, 0u8);
@@ -481,7 +481,7 @@ let dither_step = if steps.is_empty() { 32.0 } else { steps[steps.len() / 2] / 2
         <p class="eyebrow">8</p>
         <h2 id="random-h">Randomness without dice</h2>
         <p>Nothing in a frame uses a random number generator. A generator has state: each call changes it. If four threads drawing four strips of the screen shared one, they would have to take turns, and the picture would depend on which thread got there first. Instead every "random" decision is a hash of where and when:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L197-L204">scene.rs · hash2</a><span>lines 197–204</span></figcaption><pre><code>pub fn hash2(x: i64, y: i64, seed: u32) -&gt; f32 {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L197-L204">scene.rs · hash2</a><span>lines 197–204</span></figcaption><pre><code>pub fn hash2(x: i64, y: i64, seed: u32) -&gt; f32 {
     let mut n = (x.wrapping_mul(374761393) as u64)
         .wrapping_add(y.wrapping_mul(668265263) as u64)
         .wrapping_add((seed as u64).wrapping_mul(2246822519))
@@ -492,7 +492,7 @@ let dither_step = if steps.is_empty() { 32.0 } else { steps[steps.len() / 2] / 2
         <p>The same (x, y, seed) always gives the same number between 0 and 1. A sparkle's position is <code>hash2(k, cycle, seed)</code>, where <i>k</i> is which sparkle and <i>cycle</i> counts how many times it has twinkled, so it jumps to a new place each time it fades out. The "wrapping" operations tell Rust that overflowing the integer is intended; normally it would be treated as a bug.</p>
         <h3>Noise for clouds</h3>
         <p>Hashing whole-number grid points and blending smoothly between them gives <i>value noise</i>: a soft, blobby random field. <code>wnoise</code> also wraps around every <code>period</code> cells in x, so clouds can drift sideways forever without a seam:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L209-L221">scene.rs · wnoise</a><span>lines 209–221</span></figcaption><pre><code>fn wnoise(x: f32, y: f32, seed: u32, period: i64) -&gt; f32 {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L209-L221">scene.rs · wnoise</a><span>lines 209–221</span></figcaption><pre><code>fn wnoise(x: f32, y: f32, seed: u32, period: i64) -&gt; f32 {
     let (ix, iy) = (x.floor(), y.floor());
     let (fx, fy) = (x - ix, y - iy);
     let (fx, fy) = (fx * fx * (3.0 - 2.0 * fx), fy * fy * (3.0 - 2.0 * fy));
@@ -506,7 +506,7 @@ let dither_step = if steps.is_empty() { 32.0 } else { steps[steps.len() / 2] / 2
     (a * (1.0 - fx) + b * fx) * (1.0 - fy) + (c * (1.0 - fx) + d * fx) * fy
 }</code></pre></figure>
         <p>Real clouds have big shapes with smaller detail on top. <code>wfbm</code> ("fractal Brownian motion") stacks four layers of noise, each twice as fine and half as strong as the last:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L226-L235">scene.rs · wfbm</a><span>lines 226–235</span></figcaption><pre><code>fn wfbm(x: f32, y: f32, seed: u32, period: i64) -&gt; f32 {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L226-L235">scene.rs · wfbm</a><span>lines 226–235</span></figcaption><pre><code>fn wfbm(x: f32, y: f32, seed: u32, period: i64) -&gt; f32 {
     let (mut v, mut a, mut f, mut tot) = (0.0, 0.5, 1.0f32, 0.0);
     for o in 0..4 {
         v += a * wnoise(x * f, y * f, seed + o * 31, period * f as i64);
@@ -517,7 +517,7 @@ let dither_step = if steps.is_empty() { 32.0 } else { steps[steps.len() / 2] / 2
     v / tot
 }</code></pre></figure>
         <p>There is one random generator in the program, used only while building a scene to place stars, dust motes and birds. It is seeded from the landscape and the monitor, so the same photo on the same screen always looks the same. It is an xorshift generator, which has the quirk that a state of zero stays zero forever, hence the <code>.max(1)</code>:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L916-L938">scene.rs · Scene::new: placing stars, motes and birds</a><span>lines 916–938</span></figcaption><pre><code><span class="c">// a small xorshift generator, seeded per scene, for placing things once</span>
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L916-L938">scene.rs · Scene::new: placing stars, motes and birds</a><span>lines 916–938</span></figcaption><pre><code><span class="c">// a small xorshift generator, seeded per scene, for placing things once</span>
 <span class="c">// (xorshift is stuck at 0 forever if it starts there, hence the max)</span>
 let mut rng = seed.wrapping_mul(2654435761).max(1);
 let mut rnd = move || {
@@ -560,7 +560,7 @@ let birds = (0..look.birds).map(|_| Bird { off: rnd() * 0.15, y: gh as f32 * (0.
         <p class="eyebrow">10</p>
         <h2 id="animate-h">The moving parts</h2>
         <p><code>build_grid</code> starts each frame from a fresh copy of the graded photo grid and adds the effects in order. The water is the simplest to read and shows the pattern most of them follow: work row by row, in parallel, with the effect computed from the row number and the time.</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L1233-L1249">scene.rs · build_grid: water</a><span>lines 1233–1249</span></figcaption><pre><code>if let Some(wf) = self.water_from {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L1233-L1249">scene.rs · build_grid: water</a><span>lines 1233–1249</span></figcaption><pre><code>if let Some(wf) = self.water_from {
     let start = &amp;self.start;
     let span = (gh - wf).max(1) as f32;
     self.work[wf * gw..].par_chunks_mut(gw).enumerate().for_each(|(i, row)| {
@@ -594,10 +594,10 @@ let birds = (0..look.birds).map(|_| Bird { off: rnd() * 0.15, y: gh as f32 * (0.
         <h2 id="stylize-h">Stylize and scale up</h2>
         <h3>Snapping to the palette with a dither</h3>
         <p>Each grid cell is nudged by a value from a 4 × 4 Bayer matrix, rounded to 5 bits per channel, looked up in the table, and then blended toward that palette colour by the stylize amount:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L159-L161">scene.rs · bayer</a><span>lines 159–161</span></figcaption><pre><code>fn bayer(x: usize, y: usize) -&gt; f32 {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L159-L161">scene.rs · bayer</a><span>lines 159–161</span></figcaption><pre><code>fn bayer(x: usize, y: usize) -&gt; f32 {
     (BAYER4[y &amp; 3][x &amp; 3] + 0.5) / 16.0 - 0.5
 }</code></pre></figure>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L1884-L1892">scene.rs · stylize_px</a><span>lines 1884–1892</span></figcaption><pre><code>fn stylize_px(c: Rgb, x: usize, y: usize, s: f32, dstep: f32, pal: &amp;[Rgb], lut: &amp;[u8]) -&gt; u32 {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L1884-L1892">scene.rs · stylize_px</a><span>lines 1884–1892</span></figcaption><pre><code>fn stylize_px(c: Rgb, x: usize, y: usize, s: f32, dstep: f32, pal: &amp;[Rgb], lut: &amp;[u8]) -&gt; u32 {
     if s &lt;= 0.001 {
         return pack(c);
     }
@@ -609,7 +609,7 @@ let birds = (0..look.birds).map(|_| Bird { off: rnd() * 0.15, y: gh as f32 * (0.
         <p>The Bayer matrix orders the 16 thresholds so that neighbouring pixels get very different nudges. A smooth gradient that would have snapped to the same palette colour over a wide stripe instead flips back and forth in a fine regular pattern, and the eye averages it back into a gradient. <code>#[inline]</code> asks the compiler to paste these small functions into their callers, since they run tens of thousands of times a frame.</p>
         <h3>Scaling up</h3>
         <p>The last step makes the screen image from the grid. Each screen pixel takes the colour of the grid cell it falls in ("nearest neighbour"), which keeps the big pixels hard-edged.</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L1732-L1752">scene.rs · upscale</a><span>lines 1732–1752</span></figcaption><pre><code>fn upscale(&amp;self, out: &amp;mut [u32]) {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L1732-L1752">scene.rs · upscale</a><span>lines 1732–1752</span></figcaption><pre><code>fn upscale(&amp;self, out: &amp;mut [u32]) {
     let (sw, sh, gw, gh) = (self.sw, self.sh, self.gw, self.gh);
     let (grid, xmap) = (&amp;self.grid, &amp;self.xmap);
     <span class="c">// bands of 16 rows; a row showing the same grid row as the one above is copied</span>
@@ -634,7 +634,7 @@ let birds = (0..look.birds).map(|_| Bird { off: rnd() * 0.15, y: gh as f32 * (0.
         <h3>Text and breakthroughs</h3>
         <p>The ASCII look divides the screen into square cells (16 × 16 pixels at 1080p, 32 × 32 at 4K), reads the grid colour at each cell's centre, picks a character from <code>" .:-=+*#%@"</code> by its brightness, and draws it in a brighter version of that colour on a dark version of it, using a built-in 8 × 8 bitmap font scaled up to the cell size. Glitches flip short runs of cells to random symbols for a ninth of a second.</p>
         <p>Breakthroughs show text that the program carries inside itself. <code>include_str!</code> is evaluated by the compiler: it pastes the contents of those files into the binary as text. At run time the program splits them into lines once and keeps them:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L54-L64">scene.rs · code_lines</a><span>lines 54–64</span></figcaption><pre><code>fn code_lines() -&gt; &amp;&#x27;static [String] {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L54-L64">scene.rs · code_lines</a><span>lines 54–64</span></figcaption><pre><code>fn code_lines() -&gt; &amp;&#x27;static [String] {
     static LINES: std::sync::OnceLock&lt;Vec&lt;String&gt;&gt; = std::sync::OnceLock::new();
     LINES.get_or_init(|| {
         [include_str!(&quot;scene.rs&quot;), include_str!(&quot;player.rs&quot;), include_str!(&quot;saver.rs&quot;)]
@@ -652,7 +652,7 @@ let birds = (0..look.birds).map(|_| Bird { off: rnd() * 0.15, y: gh as f32 * (0.
         <p class="eyebrow">12</p>
         <h2 id="damage-h">Drawing less</h2>
         <p>The cheapest frame is the one you don't draw. A scene is "still" when nothing on its grid can move:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/scene.rs#L1030-L1040">scene.rs · grid_is_still</a><span>lines 1030–1040</span></figcaption><pre><code>fn grid_is_still(&amp;self) -&gt; bool {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/scene.rs#L1030-L1040">scene.rs · grid_is_still</a><span>lines 1030–1040</span></figcaption><pre><code>fn grid_is_still(&amp;self) -&gt; bool {
     let streaks = ((self.look.wind.clamp(0.0, 1.0) - 0.4).max(0.0) * 14.0) as usize &gt; 0;
     self.water_from.is_none()
         &amp;&amp; self.look.clouds &lt;= 0.0
@@ -673,7 +673,7 @@ let birds = (0..look.birds).map(|_| Bird { off: rnd() * 0.15, y: gh as f32 * (0.
         <p>A <code>Player</code> holds the scene on screen (<code>cur</code>), the next one once it has loaded (<code>next</code>), and, while a load is running, the receiving end of a channel (<code>loading</code>) through which the loader thread will deliver it.</p>
         <h3>The first picture</h3>
         <p>When a player starts there is nothing to show yet, so the first scene is built right away, on the calling thread. If the first file is broken it tries the next, so one bad file doesn't leave a black screen. Then it starts loading the one after in the background:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/player.rs#L106-L117">player.rs · Player::new: the first scene</a><span>lines 106–117</span></figcaption><pre><code>if !p.list.is_empty() {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/player.rs#L106-L117">player.rs · Player::new: the first scene</a><span>lines 106–117</span></figcaption><pre><code>if !p.list.is_empty() {
     <span class="c">// start on the first image that loads, so one broken file doesn&#x27;t blank the screen</span>
     for _ in 0..p.list.len() {
         p.cur = p.build_sync(p.pos);
@@ -687,7 +687,7 @@ let birds = (0..look.birds).map(|_| Bird { off: rnd() * 0.15, y: gh as f32 * (0.
 p</code></pre></figure>
         <h3>Loading in the background</h3>
         <p>Decoding a 4K JPEG and building its scene takes 50 to 300 ms, which is several frames. So every later scene is built on its own short-lived thread:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/player.rs#L157-L177">player.rs · request</a><span>lines 157–177</span></figcaption><pre><code>fn request(&amp;mut self, pos: usize) {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/player.rs#L157-L177">player.rs · request</a><span>lines 157–177</span></figcaption><pre><code>fn request(&amp;mut self, pos: usize) {
     if self.list.len() &lt; 2 {
         return;
     }
@@ -710,7 +710,7 @@ p</code></pre></figure>
 }</code></pre></figure>
         <p><code>move ||</code> means the thread takes ownership of everything it uses: its own copies of the settings, the screen size and the seed. It shares nothing with the player, so no locks are needed. A plain <code>std::thread</code> is used instead of the rayon pool so that one long decode can't hold up the pool that draws frames. If the user presses an arrow key and the player moves on, it simply drops its end of the channel; the thread finishes, its <code>send</code> fails quietly, and the result is thrown away.</p>
         <p>Each frame, the player checks the channel without waiting (<code>try_recv</code>):</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/player.rs#L277-L297">player.rs · update_damage: collecting the loader&#x27;s result</a><span>lines 277–297</span></figcaption><pre><code>if let Some(rx) = &amp;self.loading {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/player.rs#L277-L297">player.rs · update_damage: collecting the loader&#x27;s result</a><span>lines 277–297</span></figcaption><pre><code>if let Some(rx) = &amp;self.loading {
     match rx.try_recv() {
         Ok(Some(scene)) =&gt; {
             self.next = Some(scene);
@@ -735,7 +735,7 @@ p</code></pre></figure>
         <h3>Transitions</h3>
         <p>When the current landscape has been on for its display time and the next one is ready, a transition starts. During it, both scenes are rendered in full into two scratch buffers (<code>buf_a</code>, <code>buf_b</code>), and <code>blend</code> mixes them row by row in parallel: crossfade, dissolve (blocks chosen by <code>hash2</code>), a soft ragged wipe, slide, pixelate (blocks grow on the old picture, then shrink on the new) or fade through black. Both scenes keep animating underneath. Progress goes through a smoothstep curve so it eases in and out.</p>
         <p>The scratch buffers are two whole screens (16 MB at 1080p), so they only exist while a transition runs:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/player.rs#L329-L343">player.rs · update_damage: the end of a transition</a><span>lines 329–343</span></figcaption><pre><code>if elapsed &gt;= len {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/player.rs#L329-L343">player.rs · update_damage: the end of a transition</a><span>lines 329–343</span></figcaption><pre><code>if elapsed &gt;= len {
     self.cur = self.next.take();
     self.pos = self.next_pos;
     self.transitions += 1;
@@ -757,7 +757,7 @@ p</code></pre></figure>
         <h2 id="windows-h">Windows and timing</h2>
         <p><code>saver.rs</code> handles every mode that uses ordinary windows: the full-screen screensaver on every monitor, the Windows preview box, a plain window, the Windows wallpaper, and the single full-screen window that Omarchy starts per monitor. It uses two libraries: <b>winit</b> to open windows and receive keyboard and mouse events on every platform, and <b>softbuffer</b> to put a buffer of pixels into a window without any GPU API.</p>
         <p>winit runs an event loop and calls <code>about_to_wait</code> whenever it has handled all pending events and is about to sleep. That is where nynex decides when the next frame is due:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/saver.rs#L485-L498">saver.rs · about_to_wait: frame timing</a><span>lines 485–498</span></figcaption><pre><code>let frame = Duration::from_secs_f32(1.0 / self.cfg.fps.clamp(5, 60) as f32);
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/saver.rs#L485-L498">saver.rs · about_to_wait: frame timing</a><span>lines 485–498</span></figcaption><pre><code>let frame = Duration::from_secs_f32(1.0 / self.cfg.fps.clamp(5, 60) as f32);
 let now = Instant::now();
 if now &gt;= self.next_frame {
     for w in &amp;self.wins {
@@ -780,13 +780,13 @@ el.set_control_flow(ControlFlow::WaitUntil(self.next_frame));</code></pre></figu
         <h2 id="wayland-h">The Wayland wallpaper</h2>
         <p>On Linux, <code>--wallpaper</code> doesn't use winit. A wallpaper has to sit under all windows on every monitor, which ordinary windows can't ask for on Wayland. The <code>wlr-layer-shell</code> protocol, supported by Hyprland, Sway, niri and other wlroots-style compositors, lets a program place a surface on a layer of the desktop. <code>layer.rs</code> puts one on the "bottom" layer of each monitor, with no keyboard or mouse input, and follows monitors as they are plugged in and out.</p>
         <p>Instead of a timer it uses the compositor's frame callbacks. After each frame, it asks the compositor "tell me when it's a good time to draw the next one". The compositor answers when the screen is about to refresh, and doesn't answer for a surface that can't be seen, for example behind a full-screen window. So the wallpaper stops drawing without any extra code:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/layer.rs#L334-L338">layer.rs · the compositor&#x27;s frame callback</a><span>lines 334–338</span></figcaption><pre><code>fn frame(&amp;mut self, _: &amp;Connection, _: &amp;QueueHandle&lt;Self&gt;, surface: &amp;wl_surface::WlSurface, _: u32) {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/layer.rs#L334-L338">layer.rs · the compositor&#x27;s frame callback</a><span>lines 334–338</span></figcaption><pre><code>fn frame(&amp;mut self, _: &amp;Connection, _: &amp;QueueHandle&lt;Self&gt;, surface: &amp;wl_surface::WlSurface, _: u32) {
     if let Some(o) = self.outputs.iter_mut().find(|o| o.layer.wl_surface() == surface) {
         o.wants_frame = true;
     }
 }</code></pre></figure>
         <p>Frames are written into shared memory buffers (<code>wl_shm</code>) that the compositor reads directly. Up to three are kept, because the compositor may still be showing one while the next is being filled. A buffer that comes back from the compositor is several frames out of date, so the code keeps a short history of what changed in each recent frame, and copies into the reused buffer only the rectangles changed since it last held a frame. Then it tells the compositor which parts changed:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/layer.rs#L314-L326">layer.rs · draw: sending damage to the compositor</a><span>lines 314–326</span></figcaption><pre><code><span class="c">// tell the compositor only what changed since the previous frame</span>
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/layer.rs#L314-L326">layer.rs · draw: sending damage to the compositor</a><span>lines 314–326</span></figcaption><pre><code><span class="c">// tell the compositor only what changed since the previous frame</span>
 match &amp;damage {
     Some(rects) =&gt; {
         for &amp;(x, y, rw, rh) in rects {
@@ -816,7 +816,7 @@ if buffer.attach_to(surface).is_ok() {
         <p class="eyebrow">17</p>
         <h2 id="config-h">Settings on disk</h2>
         <p>All settings live in one JSON file, read and written with the <code>serde</code> library, which generates the conversion code from the type definitions. Loading is defensive:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/config.rs#L231-L246">config.rs · Config::load_from</a><span>lines 231–246</span></figcaption><pre><code>pub fn load_from(path: &amp;Path) -&gt; Config {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/config.rs#L231-L246">config.rs · Config::load_from</a><span>lines 231–246</span></figcaption><pre><code>pub fn load_from(path: &amp;Path) -&gt; Config {
     let Ok(text) = std::fs::read_to_string(path) else { return Config::default() };
     let mut cfg = match serde_json::from_str::&lt;Config&gt;(&amp;text) {
         Ok(c) =&gt; c,
@@ -834,7 +834,7 @@ if buffer.attach_to(surface).is_ok() {
 }</code></pre></figure>
         <p>A file that doesn't parse is copied aside to <code>config.json.bad</code> before the defaults are used, so pressing Save afterwards can't silently erase a landscape list that only had a typo in it. Then <code>sanitize</code> clamps every number to the range the sliders allow, with a little headroom, so a hand-edited file can't ask for a billion birds, a zero-length frame or a NaN (the <code>fin</code> helper replaces non-finite numbers with the default).</p>
         <p>Saving writes a temporary file and renames it over the real one. On every common file system a rename is atomic, so a crash or power cut mid-save leaves either the old file or the new one, never half of each:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/config.rs#L272-L280">config.rs · Config::save</a><span>lines 272–280</span></figcaption><pre><code>pub fn save(&amp;self) -&gt; std::io::Result&lt;()&gt; {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/config.rs#L272-L280">config.rs · Config::save</a><span>lines 272–280</span></figcaption><pre><code>pub fn save(&amp;self) -&gt; std::io::Result&lt;()&gt; {
     let path = config_path();
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
@@ -861,14 +861,14 @@ if buffer.attach_to(surface).is_ok() {
           </tbody>
         </table></div>
         <p>On Linux, freed memory doesn't automatically go back to the system: glibc keeps it for reuse. After a landscape change and after each transition, the player calls <code>trim_heap</code>, which asks glibc to release whatever it is holding but not using:</p>
-        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensaver/blob/main/src/main.rs#L40-L46">main.rs · trim_heap</a><span>lines 40–46</span></figcaption><pre><code>pub fn trim_heap() {
+        <figure class="src"><figcaption><a href="https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/main.rs#L40-L46">main.rs · trim_heap</a><span>lines 40–46</span></figcaption><pre><code>pub fn trim_heap() {
     #[cfg(all(target_os = &quot;linux&quot;, target_env = &quot;gnu&quot;))]
     <span class="c">// SAFETY: malloc_trim only releases free pages; it is thread safe.</span>
     unsafe {
         libc::malloc_trim(0);
     }
 }</code></pre></figure>
-        <p>With that, the two-arena limit from startup, and the transition buffers that only exist during transitions, the memory the Linux wallpaper holds most of the time went from about 130 MB to about 75 MB. The measurements and the method are in <a href="https://github.com/kingof9x/nynex-screensaver/blob/main/docs/BENCHMARKS.md">BENCHMARKS.md</a>.</p>
+        <p>With that, the two-arena limit from startup, and the transition buffers that only exist during transitions, the memory the Linux wallpaper holds most of the time went from about 130 MB to about 75 MB. The measurements and the method are in <a href="https://github.com/kingof9x/nynex-screensavers/blob/main/docs/BENCHMARKS.md">BENCHMARKS.md</a>.</p>
       </section>
 
       <section id="safety" aria-labelledby="safety-h">
@@ -907,7 +907,7 @@ cargo test --release -- --ignored --nocapture   <span class="c"># the long stres
             <tr><td><code>stress_fuzz</code> (long)</td><td>300 random scenes, screen sizes and settings.</td></tr>
           </tbody>
         </table></div>
-        <div class="note"><b>Where to start reading.</b> Open <code>src/scene.rs</code>: its first 30 lines are a table of where each step lives. Then <code>Scene::render_damage</code>, which calls everything else in order. For a reviewer's checklist (what the program touches, hostile inputs, known limitations), see <a href="https://github.com/kingof9x/nynex-screensaver/blob/main/docs/REVIEW.md">REVIEW.md</a>.</div>
+        <div class="note"><b>Where to start reading.</b> Open <code>landscape/src/scene.rs</code>: its first 30 lines are a table of where each step lives. Then <code>Scene::render_damage</code>, which calls everything else in order. For a reviewer's checklist (what the program touches, hostile inputs, known limitations), see <a href="https://github.com/kingof9x/nynex-screensavers/blob/main/docs/REVIEW.md">REVIEW.md</a>.</div>
       </section>
     </main>
   </div>
@@ -916,7 +916,7 @@ cargo test --release -- --ignored --nocapture   <span class="c"># the long stres
 <div class="wrap">
   <footer>
     <span>nynex screensaver · by kingof9x</span>
-    <span><a href="index.html">The nynex page</a> · <a href="https://github.com/kingof9x/nynex-screensaver">Source on GitHub</a></span>
+    <span><a href="index.html">The nynex page</a> · <a href="https://github.com/kingof9x/nynex-screensavers">Source on GitHub</a></span>
   </footer>
 </div>
 </body>

@@ -1,0 +1,4 @@
+# Code formatting rules for `cargo fmt`. Wider lines than the default keep the
+# many explanatory comments and long wgpu descriptors readable.
+max_width = 140
+use_small_heuristics = "Max"
