@@ -53,7 +53,7 @@ say so plainly at once rather than at the end.
 <!-- rust-fast-loop:start (same in all kingof9x Rust repos) -->
 ## Rust: fast build loop in agent sessions
 
-Each screensaver is its own Rust project in its own folder (`camo/`, `landscape/`): run cargo inside that folder. Keep compiles short while you work:
+Each screensaver is its own Rust project in its own folder (`camo/`, `landscape/`, `media/`): run cargo inside that folder. Keep compiles short while you work:
 
 - Check your work with `cargo check` and `cargo test` (debug builds). Use `cargo clippy` if the CI runs it.
 - **Never build with `--release` (or `--profile ci`) in a session.** Release builds are slow on purpose and
@@ -90,3 +90,15 @@ Read `camo/README.md` and `camo/docs/how-it-works.html` first.
   `cargo check --target x86_64-pc-windows-gnu` (`rustup target add` it first). It also runs under
   Wine (start Wine with `env -i` and a few variables, `WGPU_BACKEND=vulkan` or `gl`).
 - **Linux system libraries** for a local build: `libpulse-dev libwayland-dev libxkbcommon-dev`.
+
+### media/ (Rusty Media)
+
+Toast's six "Your media" backgrounds as a screensaver (Callum, 2026-12-27). A Rust project of its
+own: run cargo inside `media/`.
+
+- The looks (`media/assets/looks/*.glsl`) started as toast-rs's `assets/book/media*.glsl`, and
+  `src/video.rs` as its `src/visuals/clip.rs`. At 100% every slider gives Toast's own look; keep it so.
+- `rusty-media --still out.png --look pins --picture photo.jpg` draws a frame with no window. The
+  tests draw every look this way (Linux needs `mesa-vulkan-drivers` for it).
+- Linux system libraries to build: `libpulse-dev libwayland-dev libxkbcommon-dev`. Check Windows with
+  `cargo clippy --target x86_64-pc-windows-gnu` (needs `g++-mingw-w64-x86-64`).
