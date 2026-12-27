@@ -1,5 +1,11 @@
 # nynex screensaver
 
+> **Also in this repo: [Rusty Media](media/)**, a screensaver made from your own pictures, GIFs and
+> videos: wet paint, oil paint, ridge lines, a pin screen or shards of glass. For Windows and
+> Omarchy. [Read about it](media/README.md).
+>
+> [![A lake at sunset as a screen of square pins](media/docs/screenshots/pins.jpg)](media/README.md)
+
 A screensaver and live wallpaper for Windows and Linux (Wayland, made for
 [Omarchy](https://omarchy.org)) that turns your landscape photos into slowly animated pixel-art and ASCII
 scenes, in the spirit of the Claude FM stream visuals. Clouds drift, lakes ripple and glint, the sun

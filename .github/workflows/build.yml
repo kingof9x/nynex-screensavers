@@ -169,9 +169,107 @@ jobs:
           retention-days: 7
 
 
+  media-windows:
+    # The media screensaver (media/) for Windows.
+    needs: version
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: media
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Faster settings for test builds (no version = not a release)
+        if: needs.version.outputs.version == ''
+        shell: bash
+        run: |
+          # Real releases keep the full release profile (LTO, few codegen units).
+          # Test builds (PRs, pushes to main) skip LTO and use more codegen units:
+          # same optimisation level, much shorter compile.
+          echo "CARGO_PROFILE_RELEASE_LTO=false" >> "$GITHUB_ENV"
+          echo "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: media
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Test
+        run: cargo test --release --locked
+
+      - name: Smoke test (draw one frame of each look with no window)
+        shell: pwsh
+        run: |
+          foreach ($look in "plain","wet","oil","ridge","pins","shards") {
+            $p = Start-Process -FilePath target\release\rusty-media.exe -ArgumentList "--still","$look.png","--look",$look,"--size","640x360","--time","1" -Wait -PassThru -NoNewWindow
+            if ($p.ExitCode -ne 0 -or -not (Test-Path "$look.png")) { throw "$look failed" }
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rusty-media-windows
+          path: media/target/release/rusty-media.exe
+          retention-days: 7
+
+  media-linux:
+    # The media screensaver for Linux / Omarchy.
+    needs: version
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: media
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the system libraries the build needs
+        run: |
+          sudo apt-get update
+          # libpulse: sound input; wayland/xkbcommon: windows; mesa-vulkan-drivers: lets the
+          # drawing tests run on the runner's CPU.
+          sudo apt-get install -y libpulse-dev libwayland-dev libxkbcommon-dev mesa-vulkan-drivers
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Faster settings for test builds (no version = not a release)
+        if: needs.version.outputs.version == ''
+        shell: bash
+        run: |
+          # Real releases keep the full release profile (LTO, few codegen units).
+          # Test builds (PRs, pushes to main) skip LTO and use more codegen units:
+          # same optimisation level, much shorter compile.
+          echo "CARGO_PROFILE_RELEASE_LTO=false" >> "$GITHUB_ENV"
+          echo "CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: media
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Test
+        run: cargo test --release --locked
+
+      - name: Package
+        run: |
+          mkdir -p dist/rusty-media-linux
+          cp target/release/rusty-media packaging/omarchy/*.sh README.md dist/rusty-media-linux/
+          # A tarball keeps the "executable" permission that a zip would lose.
+          tar -C dist -czf dist/Rusty-Media-linux.tar.gz rusty-media-linux
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rusty-media-linux
+          path: media/dist/Rusty-Media-linux.tar.gz
+          retention-days: 7
+
   release:
     # Publishes both builds once they're done (only when a version was given).
-    needs: [version, build, linux]
+    needs: [version, build, linux, media-windows, media-linux]
     if: needs.version.outputs.version != ''
     runs-on: ubuntu-latest
     steps:
@@ -185,7 +283,7 @@ jobs:
           TAG: ${{ needs.version.outputs.tag }}
         run: |
           (cd out/nynex-screensaver-windows-x64 && zip -q "$GITHUB_WORKSPACE/nynex-screensaver-windows-x64.zip" nynex.exe README.md)
-          files="nynex-screensaver-windows-x64.zip out/nynex-screensaver-windows-x64/nynex.exe out/nynex-screensaver-linux-x86_64/nynex-linux-x86_64 out/nynex-screensaver-linux-x86_64/nynex-screensaver-linux-x86_64.tar.gz"
+          files="nynex-screensaver-windows-x64.zip out/nynex-screensaver-windows-x64/nynex.exe out/nynex-screensaver-linux-x86_64/nynex-linux-x86_64 out/nynex-screensaver-linux-x86_64/nynex-screensaver-linux-x86_64.tar.gz out/rusty-media-windows/rusty-media.exe out/rusty-media-linux/Rusty-Media-linux.tar.gz"
           if gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
             gh release upload "$TAG" $files -R "$REPO" --clobber
           else
@@ -197,7 +295,7 @@ jobs:
     # waits for this before the PR can be merged.
     name: Build passed
     if: always()
-    needs: [version, build, linux]
+    needs: [version, build, linux, media-windows, media-linux]
     runs-on: ubuntu-latest
     steps:
       - name: Check that every build job passed

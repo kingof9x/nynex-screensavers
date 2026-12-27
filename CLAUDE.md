@@ -63,3 +63,15 @@ The Rust code lives in the repo root. Keep compiles short while you work:
   compile and link faster. Don't turn it back up unless a debugger session needs it.
 - Don't add new dependencies casually: each one adds compile time in every session and CI run.
 <!-- rust-fast-loop:end -->
+
+### media/ (Rusty Media)
+
+Toast's six "Your media" backgrounds as a screensaver (Callum, 2026-12-27). A Rust project of its
+own: run cargo inside `media/`.
+
+- The looks (`media/assets/looks/*.glsl`) started as toast-rs's `assets/book/media*.glsl`, and
+  `src/video.rs` as its `src/visuals/clip.rs`. At 100% every slider gives Toast's own look; keep it so.
+- `rusty-media --still out.png --look pins --picture photo.jpg` draws a frame with no window. The
+  tests draw every look this way (Linux needs `mesa-vulkan-drivers` for it).
+- Linux system libraries to build: `libpulse-dev libwayland-dev libxkbcommon-dev`. Check Windows with
+  `cargo clippy --target x86_64-pc-windows-gnu` (needs `g++-mingw-w64-x86-64`).
