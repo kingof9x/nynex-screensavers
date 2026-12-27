@@ -13,7 +13,7 @@ repo, template, out = sys.argv[1:4]
 
 
 def lines(f):
-    return open(f"{repo}/src/{f}").read().split("\n")
+    return open(f"{repo}/landscape/src/{f}").read().split("\n")
 
 
 def find(ls, marker, after=0):
@@ -101,7 +101,7 @@ def render(name):
             body.append(html.escape(l[: m.start()]) + '<span class="c">' + html.escape(m.group(1)) + "</span>")
         else:
             body.append(html.escape(l))
-    url = f"https://github.com/kingof9x/nynex-screensaver/blob/main/src/{f}#L{a + 1}-L{b + 1}"
+    url = f"https://github.com/kingof9x/nynex-screensavers/blob/main/landscape/src/{f}#L{a + 1}-L{b + 1}"
     return (
         f'<figure class="src"><figcaption><a href="{url}">{html.escape(cap)}</a>'
         f'<span>lines {a + 1}–{b + 1}</span></figcaption><pre><code>' + "\n".join(body) + "</code></pre></figure>"

@@ -1,0 +1,688 @@
+{
+ "groups": [
+  {
+   "group": "Camo",
+   "note": "The camo's own sets",
+   "pals": [
+    {
+     "name": "Woodland",
+     "colors": [
+      "#87806d",
+      "#395131",
+      "#514131",
+      "#22272a"
+     ]
+    },
+    {
+     "name": "Blaze",
+     "colors": [
+      "#776853",
+      "#3b4232",
+      "#f3702a",
+      "#000000"
+     ]
+    },
+    {
+     "name": "Night",
+     "colors": [
+      "#14163a",
+      "#4f9a86",
+      "#7a2219",
+      "#e3d3b1"
+     ]
+    },
+    {
+     "name": "Forest",
+     "colors": [
+      "#64443b",
+      "#4b826b",
+      "#9a9050",
+      "#2b1c18"
+     ]
+    },
+    {
+     "name": "Snow",
+     "colors": [
+      "#141414",
+      "#c2c5c7",
+      "#f4f4f2",
+      "#6f7275"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Toaster themes",
+   "note": "The code view's themes. Dynamic and match the scene follow the music, so they have no fixed colours.",
+   "pals": [
+    {
+     "name": "bluescreen",
+     "colors": [
+      "#051db5",
+      "#3c4fc5",
+      "#020b45",
+      "#ffffff"
+     ]
+    },
+    {
+     "name": "blackscreen",
+     "colors": [
+      "#000000",
+      "#2b2b2b",
+      "#5a5a5a",
+      "#ffffff"
+     ]
+    },
+    {
+     "name": "terminal",
+     "colors": [
+      "#010a03",
+      "#0e401c",
+      "#1f843c",
+      "#3dff76"
+     ]
+    },
+    {
+     "name": "pink",
+     "colors": [
+      "#16000d",
+      "#50173a",
+      "#96336f",
+      "#ff5cbf"
+     ]
+    },
+    {
+     "name": "whitescreen",
+     "colors": [
+      "#ffffff",
+      "#c8c8c8",
+      "#8a8a8a",
+      "#000000"
+     ]
+    },
+    {
+     "name": "softclub",
+     "colors": [
+      "#dde6ee",
+      "#9cb9cc",
+      "#24658c",
+      "#22384d"
+     ]
+    },
+    {
+     "name": "fall2003",
+     "colors": [
+      "#1d130c",
+      "#663d1d",
+      "#ee8a3c",
+      "#f1d9ad"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "Terminal schemes",
+   "note": "Background plus the three colours each scheme is known for.",
+   "pals": [
+    {
+     "name": "Dracula",
+     "colors": [
+      "#282a36",
+      "#bd93f9",
+      "#ff79c6",
+      "#50fa7b"
+     ]
+    },
+    {
+     "name": "Gruvbox Dark",
+     "colors": [
+      "#282828",
+      "#98971a",
+      "#d65d0e",
+      "#ebdbb2"
+     ]
+    },
+    {
+     "name": "Gruvbox Light",
+     "colors": [
+      "#fbf1c7",
+      "#98971a",
+      "#d65d0e",
+      "#3c3836"
+     ]
+    },
+    {
+     "name": "Solarized Dark",
+     "colors": [
+      "#002b36",
+      "#268bd2",
+      "#2aa198",
+      "#b58900"
+     ]
+    },
+    {
+     "name": "Solarized Light",
+     "colors": [
+      "#fdf6e3",
+      "#268bd2",
+      "#2aa198",
+      "#cb4b16"
+     ]
+    },
+    {
+     "name": "Nord",
+     "colors": [
+      "#2e3440",
+      "#5e81ac",
+      "#88c0d0",
+      "#eceff4"
+     ]
+    },
+    {
+     "name": "One Dark",
+     "colors": [
+      "#282c34",
+      "#61afef",
+      "#c678dd",
+      "#98c379"
+     ]
+    },
+    {
+     "name": "Tokyo Night",
+     "colors": [
+      "#1a1b26",
+      "#7aa2f7",
+      "#bb9af7",
+      "#7dcfff"
+     ]
+    },
+    {
+     "name": "Catppuccin Mocha",
+     "colors": [
+      "#1e1e2e",
+      "#cba6f7",
+      "#f5c2e7",
+      "#89b4fa"
+     ]
+    },
+    {
+     "name": "Everforest",
+     "colors": [
+      "#2d353b",
+      "#a7c080",
+      "#83c092",
+      "#dbbc7f"
+     ]
+    },
+    {
+     "name": "Rose Pine",
+     "colors": [
+      "#191724",
+      "#31748f",
+      "#ebbcba",
+      "#c4a7e7"
+     ]
+    },
+    {
+     "name": "Kanagawa",
+     "colors": [
+      "#1f1f28",
+      "#957fb8",
+      "#7e9cd8",
+      "#e6c384"
+     ]
+    },
+    {
+     "name": "Ayu Dark",
+     "colors": [
+      "#0b0e14",
+      "#59c2ff",
+      "#e6b450",
+      "#ff8f40"
+     ]
+    },
+    {
+     "name": "Night Owl",
+     "colors": [
+      "#011627",
+      "#82aaff",
+      "#c792ea",
+      "#addb67"
+     ]
+    },
+    {
+     "name": "Tomorrow Night",
+     "colors": [
+      "#1d1f21",
+      "#81a2be",
+      "#b294bb",
+      "#f0c674"
+     ]
+    },
+    {
+     "name": "Monokai",
+     "colors": [
+      "#272822",
+      "#f92672",
+      "#a6e22e",
+      "#66d9ef"
+     ]
+    },
+    {
+     "name": "Cobalt2",
+     "colors": [
+      "#193549",
+      "#0088ff",
+      "#ffc600",
+      "#ff9d00"
+     ]
+    },
+    {
+     "name": "Iceberg",
+     "colors": [
+      "#161821",
+      "#84a0c6",
+      "#89b8c2",
+      "#a093c7"
+     ]
+    },
+    {
+     "name": "Gotham",
+     "colors": [
+      "#0c1014",
+      "#195466",
+      "#2aa889",
+      "#99d1ce"
+     ]
+    },
+    {
+     "name": "Srcery",
+     "colors": [
+      "#1c1b19",
+      "#ef2f27",
+      "#fbb829",
+      "#fce8c3"
+     ]
+    },
+    {
+     "name": "GitHub Dark",
+     "colors": [
+      "#0d1117",
+      "#79c0ff",
+      "#7ee787",
+      "#d2a8ff"
+     ]
+    },
+    {
+     "name": "Jellybeans",
+     "colors": [
+      "#151515",
+      "#8197bf",
+      "#fad07a",
+      "#99ad6a"
+     ]
+    },
+    {
+     "name": "Moonfly",
+     "colors": [
+      "#080808",
+      "#80a0ff",
+      "#cf87e8",
+      "#8cc85f"
+     ]
+    },
+    {
+     "name": "Panda",
+     "colors": [
+      "#292a2b",
+      "#ff75b5",
+      "#19f9d8",
+      "#45a9f9"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "From the patterns",
+   "note": "Measured from the reference prints, most-used colour first.",
+   "pals": [
+    {
+     "name": "Bonsai Woodland",
+     "colors": [
+      "#87806d",
+      "#395131",
+      "#514131",
+      "#22272a"
+     ],
+     "share": [
+      0.451,
+      0.231,
+      0.175,
+      0.143
+     ],
+     "source": "b23a405b"
+    },
+    {
+     "name": "Bonsai Blaze",
+     "colors": [
+      "#776853",
+      "#3b4232",
+      "#f3702a",
+      "#000000"
+     ],
+     "share": [
+      0.464,
+      0.218,
+      0.194,
+      0.123
+     ],
+     "source": "7d2c4ba8"
+    },
+    {
+     "name": "Bonsai Brick",
+     "colors": [
+      "#806f5b",
+      "#444734",
+      "#5d3d2e",
+      "#090909"
+     ],
+     "share": [
+      0.435,
+      0.25,
+      0.214,
+      0.102
+     ],
+     "source": "c857cc30"
+    },
+    {
+     "name": "Bonsai Earth",
+     "colors": [
+      "#7c6f4c",
+      "#3d4e24",
+      "#463919",
+      "#030d0c"
+     ],
+     "share": [
+      0.405,
+      0.253,
+      0.251,
+      0.091
+     ],
+     "source": "42d31d7d"
+    },
+    {
+     "name": "Bonsai Dusk",
+     "colors": [
+      "#887f6e",
+      "#514131",
+      "#222627",
+      "#3b4d31"
+     ],
+     "share": [
+      0.438,
+      0.229,
+      0.18,
+      0.153
+     ],
+     "source": "451073f4"
+    },
+    {
+     "name": "Bonsai Red Print",
+     "colors": [
+      "#837154",
+      "#63634f",
+      "#ab4e3c",
+      "#212123"
+     ],
+     "share": [
+      0.398,
+      0.254,
+      0.23,
+      0.118
+     ],
+     "source": "47489780"
+    },
+    {
+     "name": "Bonsai Navy",
+     "colors": [
+      "#121133",
+      "#752015",
+      "#3e8070",
+      "#cfbc9c"
+     ],
+     "share": [
+      0.419,
+      0.274,
+      0.187,
+      0.12
+     ],
+     "source": "98d40ada"
+    },
+    {
+     "name": "Bonsai Mono",
+     "colors": [
+      "#231f20",
+      "#c2c5ca",
+      "#ffffff",
+      "#747476"
+     ],
+     "share": [
+      0.419,
+      0.318,
+      0.219,
+      0.044
+     ],
+     "source": "43d069b8"
+    },
+    {
+     "name": "Bonsai Stipple",
+     "colors": [
+      "#000000",
+      "#343434",
+      "#565756",
+      "#818282"
+     ],
+     "share": [
+      0.655,
+      0.163,
+      0.143,
+      0.039
+     ],
+     "source": "e0d169b3"
+    },
+    {
+     "name": "Tiger Olive",
+     "colors": [
+      "#28262e",
+      "#685b2d",
+      "#bda780",
+      "#55382d"
+     ],
+     "share": [
+      0.403,
+      0.283,
+      0.16,
+      0.155
+     ],
+     "source": "ce7cd617"
+    },
+    {
+     "name": "Tiger Deck 1",
+     "colors": [
+      "#9f8d02",
+      "#e0872e",
+      "#c79e55",
+      "#b2b185"
+     ],
+     "share": [
+      0.43,
+      0.325,
+      0.132,
+      0.113
+     ],
+     "source": "e1e1ae12"
+    },
+    {
+     "name": "Tiger Deck 2",
+     "colors": [
+      "#3e4542",
+      "#038267",
+      "#52c4a8",
+      "#b2d5cf"
+     ],
+     "share": [
+      0.364,
+      0.31,
+      0.192,
+      0.135
+     ],
+     "source": "e1e1ae12"
+    },
+    {
+     "name": "Tiger Deck 3",
+     "colors": [
+      "#e45a62",
+      "#e69e28",
+      "#dad25d",
+      "#e8cd78"
+     ],
+     "share": [
+      0.377,
+      0.216,
+      0.209,
+      0.198
+     ],
+     "source": "e1e1ae12"
+    },
+    {
+     "name": "Tiger Deck 4",
+     "colors": [
+      "#1c4a8d",
+      "#c82826",
+      "#b3bc50",
+      "#c4881d"
+     ],
+     "share": [
+      0.385,
+      0.24,
+      0.226,
+      0.149
+     ],
+     "source": "e1e1ae12"
+    },
+    {
+     "name": "Tiger Deck 5",
+     "colors": [
+      "#025ca3",
+      "#de705c",
+      "#6572a7",
+      "#2f4a78"
+     ],
+     "share": [
+      0.404,
+      0.321,
+      0.186,
+      0.089
+     ],
+     "source": "e1e1ae12"
+    },
+    {
+     "name": "Tiger Deck 6",
+     "colors": [
+      "#3e6233",
+      "#6d9706",
+      "#68a5bd",
+      "#86a9a1"
+     ],
+     "share": [
+      0.373,
+      0.303,
+      0.168,
+      0.157
+     ],
+     "source": "e1e1ae12"
+    },
+    {
+     "name": "Tiger Rug 1",
+     "colors": [
+      "#93690b",
+      "#b5420b",
+      "#d37c29",
+      "#8d9274"
+     ],
+     "share": [
+      0.364,
+      0.231,
+      0.209,
+      0.196
+     ],
+     "source": "805dc329"
+    },
+    {
+     "name": "Tiger Rug 2",
+     "colors": [
+      "#1d413d",
+      "#211915",
+      "#a4a8a0",
+      "#64736c"
+     ],
+     "share": [
+      0.39,
+      0.305,
+      0.2,
+      0.104
+     ],
+     "source": "805dc329"
+    },
+    {
+     "name": "Tiger Rug 3",
+     "colors": [
+      "#bd2e3b",
+      "#d59739",
+      "#d5a714",
+      "#d26d02"
+     ],
+     "share": [
+      0.455,
+      0.192,
+      0.186,
+      0.167
+     ],
+     "source": "805dc329"
+    },
+    {
+     "name": "Tiger Rug 4",
+     "colors": [
+      "#032956",
+      "#c96518",
+      "#c65e4e",
+      "#3b4c75"
+     ],
+     "share": [
+      0.326,
+      0.256,
+      0.209,
+      0.209
+     ],
+     "source": "805dc329"
+    },
+    {
+     "name": "Tiger Rug 5",
+     "colors": [
+      "#b5bea1",
+      "#bb9773",
+      "#557148",
+      "#92afb3"
+     ],
+     "share": [
+      0.284,
+      0.26,
+      0.254,
+      0.202
+     ],
+     "source": "805dc329"
+    }
+   ]
+  }
+ ]
+}
